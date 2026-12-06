@@ -120,3 +120,5 @@ export const enrollments = pgTable(
     index("enrollments_section_id_idx").on(table.sectionId),
   ],
 );
+
+export * from "./auth";
