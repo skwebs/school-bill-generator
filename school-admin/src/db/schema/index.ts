@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   pgEnum,
@@ -6,6 +7,7 @@ import {
   text,
   boolean,
   timestamp,
+  date,
   integer,
   uniqueIndex,
   index,
@@ -17,18 +19,30 @@ export const sessionStatus = pgEnum("academic_session_status", [
   "archived",
 ]);
 
+export const enrollmentStatus = pgEnum("enrollment_status", [
+  "active",
+  "completed",
+  "transferred",
+  "withdrawn",
+]);
+
 export const academicSessions = pgTable(
   "academic_sessions",
   {
     id: uuid("id").defaultRandom().primaryKey(),
     name: varchar("name", { length: 9 }).notNull(),
-    startDate: timestamp("start_date", { withTimezone: true }).notNull(),
-    endDate: timestamp("end_date", { withTimezone: true }).notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    endDate: date("end_date", { mode: "string" }).notNull(),
     status: sessionStatus("status").notNull().default("planned"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [uniqueIndex("academic_sessions_name_uidx").on(table.name)],
+  (table) => [
+    uniqueIndex("academic_sessions_name_uidx").on(table.name),
+    uniqueIndex("academic_sessions_one_active_uidx")
+      .on(table.status)
+      .where(sql`${table.status} = 'active'`),
+  ],
 );
 
 export const classes = pgTable(
@@ -39,8 +53,12 @@ export const classes = pgTable(
     sortOrder: integer("sort_order").notNull(),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [uniqueIndex("classes_name_uidx").on(table.name)],
+  (table) => [
+    uniqueIndex("classes_name_uidx").on(table.name),
+    uniqueIndex("classes_sort_order_uidx").on(table.sortOrder),
+  ],
 );
 
 export const sections = pgTable(
@@ -50,6 +68,8 @@ export const sections = pgTable(
     classId: uuid("class_id").notNull().references(() => classes.id, { onDelete: "restrict" }),
     name: varchar("name", { length: 20 }).notNull(),
     isActive: boolean("is_active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("sections_class_name_uidx").on(table.classId, table.name),
@@ -65,7 +85,7 @@ export const students = pgTable(
     fullName: varchar("full_name", { length: 160 }).notNull(),
     fatherName: varchar("father_name", { length: 160 }).notNull(),
     motherName: varchar("mother_name", { length: 160 }),
-    dateOfBirth: timestamp("date_of_birth", { withTimezone: true }),
+    dateOfBirth: date("date_of_birth", { mode: "string" }),
     gender: varchar("gender", { length: 20 }),
     photoKey: text("photo_key"),
     isActive: boolean("is_active").notNull().default(true),
@@ -84,11 +104,16 @@ export const enrollments = pgTable(
     classId: uuid("class_id").notNull().references(() => classes.id, { onDelete: "restrict" }),
     sectionId: uuid("section_id").references(() => sections.id, { onDelete: "restrict" }),
     rollNumber: varchar("roll_number", { length: 30 }),
-    status: varchar("status", { length: 20 }).notNull().default("active"),
+    status: enrollmentStatus("status").notNull().default("active"),
     enrolledAt: timestamp("enrolled_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("enrollments_student_session_uidx").on(table.studentId, table.academicSessionId),
+    uniqueIndex("enrollments_roll_session_class_uidx")
+      .on(table.academicSessionId, table.classId, table.rollNumber)
+      .where(sql`${table.rollNumber} is not null`),
     index("enrollments_session_class_idx").on(table.academicSessionId, table.classId),
+    index("enrollments_section_id_idx").on(table.sectionId),
   ],
 );
