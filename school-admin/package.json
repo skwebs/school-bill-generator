@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "auth:generate": "auth generate --config src/lib/auth.ts --output src/db/schema/auth.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
@@ -25,7 +26,9 @@
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "zod": "^4.0.0"
+    "zod": "^4.0.0",
+    "better-auth": "^1.7.0",
+    "@better-auth/drizzle-adapter": "^1.7.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
