@@ -11,6 +11,7 @@ import {
   integer,
   uniqueIndex,
   index,
+  check,
 } from "drizzle-orm/pg-core";
 
 export const sessionStatus = pgEnum("academic_session_status", [
@@ -38,6 +39,7 @@ export const academicSessions = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
+    check("academic_sessions_date_range_check", sql`${table.endDate} > ${table.startDate}`),
     uniqueIndex("academic_sessions_name_uidx").on(table.name),
     uniqueIndex("academic_sessions_one_active_uidx")
       .on(table.status)
@@ -56,6 +58,7 @@ export const classes = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
+    check("classes_sort_order_positive_check", sql`${table.sortOrder} > 0`),
     uniqueIndex("classes_name_uidx").on(table.name),
     uniqueIndex("classes_sort_order_uidx").on(table.sortOrder),
   ],
