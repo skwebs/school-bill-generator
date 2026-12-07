@@ -1,6 +1,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import DashboardContent from "./dashboard-content";
 
 export const dynamic = "force-dynamic";
@@ -14,3 +18,4 @@ export default async function DashboardPage() {
 
   return <DashboardContent />;
 }
+
