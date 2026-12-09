@@ -1,0 +1,44 @@
+name: School Admin CI
+
+on:
+  push:
+    branches:
+      - "02_server-side-school-api"
+      - "feature/school-admin"
+  pull_request:
+    paths:
+      - "school-admin/**"
+      - ".github/workflows/school-admin-ci.yml"
+
+jobs:
+  validate:
+    name: Typecheck, lint and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: school-admin
+    env:
+      DATABASE_URL: "postgresql://test:test@localhost:5432/test"
+      BETTER_AUTH_SECRET: "ci-only-secret-value-with-at-least-32-characters"
+      BETTER_AUTH_URL: "http://localhost:3000"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      SDB_WORKER_URL: "https://worker.example.com"
+      SDB_SCHOOL_ACCESS_CODE: "ci-only-access-code"
+      SDB_WORKER_SECRET: "ci-only-worker-secret-value-with-32-characters"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: school-admin/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
