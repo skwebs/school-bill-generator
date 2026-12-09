@@ -1,14 +1,14 @@
 import "server-only";
 
 import { z } from "zod";
-import { getServerEnv } from "@/lib/env";
+import { getSchoolIntegrationEnv } from "@/lib/env";
 
 const workerResponseSchema = z.record(z.string(), z.unknown());
 
 export async function callSchoolApi<T = Record<string, unknown>>(
   payload: Record<string, unknown>,
 ): Promise<T> {
-  const env = getServerEnv();
+  const env = getSchoolIntegrationEnv();
   const response = await fetch(env.SDB_WORKER_URL, {
     method: "POST",
     headers: {
